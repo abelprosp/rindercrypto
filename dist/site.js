@@ -18,7 +18,7 @@ nav.querySelectorAll("a").forEach(link => {
     if (!mobile.matches) return;
     closeMenu();
     const destination = document.querySelector(link.hash);
-    destination.querySelector("h2").focus({ preventScroll: true });
+    requestAnimationFrame(() => destination.querySelector("h2").focus({ preventScroll: true }));
   });
 });
 document.addEventListener("focusin", event => {
