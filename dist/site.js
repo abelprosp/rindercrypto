@@ -18,9 +18,11 @@ nav.querySelectorAll("a").forEach(link => {
     if (!mobile.matches) return;
     closeMenu();
     const destination = document.querySelector(link.hash);
-    destination.setAttribute("tabindex", "-1");
-    destination.focus({ preventScroll: true });
+    destination.querySelector("h2").focus({ preventScroll: true });
   });
+});
+document.addEventListener("focusin", event => {
+  if (!event.target.closest(".header")) closeMenu();
 });
 mobile.addEventListener("change", () => {
   const focused = document.activeElement;
@@ -35,7 +37,7 @@ document.addEventListener("keydown", event => {
   }
 });
 
-const canvas = document.querySelector("#orb");
+const canvas = document.querySelector("#market-art");
 const context = canvas.getContext("2d");
 
 function drawOrb() {
@@ -45,27 +47,28 @@ function drawOrb() {
   canvas.height = height * density;
   context.scale(density, density);
 
-  const step = width < 600 ? 7 : 9;
-  const columns = Math.ceil(width / step);
-  const rows = Math.ceil(height / step);
+  const spacing = width < 600 ? 7 : 9;
+  const columns = Math.ceil(width / spacing);
+  const rows = Math.ceil(height / spacing);
 
   for (let column = 0; column < columns; column++) {
     const horizontal = column / columns;
-    const arc = .66 - .43 * Math.sin(horizontal * Math.PI);
-    const wave = Math.sin(horizontal * 13) * .07;
+    const crest = .60 - .28 * Math.sin(horizontal * 3.9 - .2);
+    const ripple = .11 * Math.sin(horizontal * 13 - 2);
     for (let row = 0; row < rows; row++) {
       const vertical = row / rows;
-      if (vertical < arc + wave) continue;
-      const noise = Math.abs(Math.sin(column * 17.13 + row * 81.43) * 43758.5453) % 1;
-      const band = Math.sin(horizontal * 25 + vertical * 12) * .14 + .6;
-      if (noise > band) continue;
-      const opacity = Math.min(.82, (vertical - arc - wave) * 2.8) * (.56 + noise);
-      context.fillStyle = `rgba(180, 217, 203, ${opacity})`;
-      context.fillRect(column * step, row * step, 1, 1 + noise * 3);
+      const depth = vertical - crest - ripple;
+      if (depth < 0) continue;
+      const grain = Math.abs(Math.sin(column * 19.31 + row * 75.57) * 18057.32) % 1;
+      const contour = Math.sin(depth * 28 - horizontal * 12);
+      if (grain > .62 + contour * .21) continue;
+      const alpha = Math.min(.86, depth * 2.7) * (.37 + grain * .72);
+      context.fillStyle = `rgba(183, 229, 208, ${alpha})`;
+      context.fillRect(column * spacing, row * spacing, 1, 1 + grain * 4);
     }
   }
 }
 
-if (context) {
+if (context && canvas.getBoundingClientRect().height) {
   new ResizeObserver(drawOrb).observe(canvas);
 }
